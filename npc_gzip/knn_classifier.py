@@ -142,34 +142,7 @@ class KnnClassifier:
         Returns:
             np.ndarray: Numpy array containing the distance metric.
         """
-
-        if compressed_training is None:
-            distance = Distance(
-                np.resize(self.compressed_training_inputs, compressed_input.shape),
-                compressed_input,
-                compressed_combined,
-            )
-        else:
-            distance = Distance(
-                np.resize(compressed_training, compressed_input.shape),
-                compressed_input,
-                compressed_combined,
-            )
-
-        if self.distance_metric == "ncd":
-            return distance.ncd
-        elif self.distance_metric == "clm":
-            return distance.clm
-        elif self.distance_metric == "cdm":
-            return distance.cdm
-        elif self.distance_metric == "mse":
-            return distance.mse
-        else:
-            raise UnsupportedDistanceMetricException(
-                self.distance_metric,
-                supported_distance_metrics=self.supported_distance_metrics,
-                function_name="_calculate_distance",
-            )
+        pass
 
     def _compress_sample(
         self,
@@ -198,33 +171,7 @@ class KnnClassifier:
                         each training sample as an array of shape
                         [self.compressed_training_inputs.shape[0]].
         """
-
-        assert isinstance(
-            x, str
-        ), f"Non-string was passed to self._compress_sample: {x}"
-
-        if training_inputs is None:
-            training_inputs = self.training_inputs
-
-        compressed_input_length: int = self.compressor.get_compressed_length(x)
-        compressed_input: list = [
-            compressed_input_length for _ in range(training_inputs.shape[0])
-        ]
-        compressed_input: np.ndarray = np.array(compressed_input).reshape(-1)
-        assert compressed_input.shape == training_inputs.shape
-
-        combined: list = []
-        for training_sample in training_inputs:
-            train_and_x: str = concatenate_with_space(training_sample, x)
-            combined_compressed: int = self.compressor.get_compressed_length(
-                train_and_x
-            )
-            combined.append(combined_compressed)
-
-        combined: np.ndarray = np.array(combined).reshape(-1)
-        assert training_inputs.shape == compressed_input.shape == combined.shape
-
-        return (compressed_input, combined)
+        pass
 
     def sample_data(
         self, sampling_percentage: float = 1.0
@@ -247,25 +194,7 @@ class KnnClassifier:
             np.ndarray: Indices that the training inputs &
                         labels were sampled.
         """
-
-        total_inputs: int = self.training_inputs.shape[0]
-        sample_size: int = int(sampling_percentage * total_inputs)
-        randomly_sampled_indices: np.ndarray = np.random.choice(
-            total_inputs, sample_size, replace=False
-        )
-
-        randomly_sampled_inputs: np.ndarray = self.training_inputs[
-            randomly_sampled_indices
-        ]
-        randomly_sampled_labels: np.ndarray = np.array([])
-        if self.training_labels is not None:
-            randomly_sampled_labels = self.training_labels[randomly_sampled_indices]
-
-        return (
-            randomly_sampled_inputs,
-            randomly_sampled_labels,
-            randomly_sampled_indices,
-        )
+        pass
 
     def predict(
         self,
@@ -304,61 +233,4 @@ class KnnClassifier:
             np.ndarray: The `top_k` best matching samples
                            from `self.training_inputs`.
         """
-
-        if not isinstance(x, np.ndarray):
-            x: np.ndarray = np.array(x)
-
-        assert top_k > 0, f"top_k ({top_k}) must be greater than zero."
-
-        x: np.ndarray = x.reshape(-1)
-        assert (
-            top_k <= x.shape[0]
-        ), f"""
-        top_k ({top_k}) must be less or equal to than the number of
-        samples provided to be predicted on ({x.shape[0]})
-
-        """
-
-        # sample training inputs and labels
-        training_inputs, training_labels, randomly_sampled_indices = self.sample_data(
-            sampling_percentage
-        )
-
-        samples: list = []
-        combined: list = []
-        for sample in tqdm(x, desc="Compressing input..."):
-            compressed_sample, combined_length = self._compress_sample(
-                sample, training_inputs=training_inputs
-            )
-            samples.append(compressed_sample)
-            combined.append(combined_length)
-
-        compressed_samples: np.ndarray = np.array(samples)
-        compressed_combined: np.ndarray = np.array(combined)
-
-        assert isinstance(training_inputs, np.ndarray)
-        assert isinstance(compressed_samples, np.ndarray)
-        assert isinstance(compressed_combined, np.ndarray)
-        assert isinstance(self.compressed_training_inputs, np.ndarray)
-
-        compressed_training: np.ndarray = self.compressed_training_inputs[
-            randomly_sampled_indices
-        ]
-
-        distances: np.ndarray = self._calculate_distance(
-            compressed_samples, compressed_combined, compressed_training
-        )
-
-        # top matching training samples and labels by
-        # minimum distance.
-
-        # get indicies of minimum top_k distances.
-        minimum_distance_indices = np.argpartition(distances, top_k)[:, :top_k]
-
-        similar_samples: np.ndarray = training_inputs[minimum_distance_indices]
-        labels: np.ndarray = training_labels[minimum_distance_indices]
-        predicted_labels = np.apply_along_axis(
-            lambda x: np.bincount(x).argmax(), axis=1, arr=labels
-        )
-
-        return distances, predicted_labels, similar_samples
+        pass

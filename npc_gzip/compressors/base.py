@@ -41,20 +41,7 @@ class BaseCompressor:
         Returns:
             str: File contents as a string.
         """
-
-        assert os.path.isfile(filepath), f"Filepath ({filepath}) does not exist."
-        file_contents = None
-        open_mode = "r"
-        if as_bytes:
-            open_mode = "rb"
-
-        with open(filepath, open_mode) as f:
-            file_contents = f.read()
-
-        if as_bytes:
-            file_contents = file_contents.decode("utf-8")
-
-        return file_contents
+        pass
 
     def _compress(self, x: str) -> bytes:
         """
@@ -67,10 +54,7 @@ class BaseCompressor:
         Returns:
             bytes: The compressed bytes representation of `x`.
         """
-
-        x: bytes = x.encode("utf-8")
-        compressed: bytes = self.compressor.compress(x)
-        return compressed
+        pass
 
     def get_compressed_length(self, x: str) -> int:
         """
@@ -82,10 +66,7 @@ class BaseCompressor:
         Returns:
             int: Length of `x` once compressed.
         """
-
-        compressed_value: bytes = self._compress(x)
-        compressed_length: int = len(compressed_value)
-        return compressed_length
+        pass
 
     def get_bits_per_character(self, x: str) -> float:
         """
@@ -100,13 +81,4 @@ class BaseCompressor:
             float: Length of `x` once compressed divided by the number of
                  characters in `x`.
         """
-
-        compressed_value: bytes = self._compress(x)
-        compressed_length: int = len(compressed_value)
-        compressed_length_in_bits: int = compressed_length * 8
-        number_of_characters: int = len(x)
-
-        compressed_length_per_number_of_characters: float = (
-            compressed_length_in_bits / number_of_characters
-        )
-        return compressed_length_per_number_of_characters
+        pass

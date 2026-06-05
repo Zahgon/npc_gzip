@@ -78,55 +78,8 @@ class Distance:
                 function_name="Distance.__init__",
             )
 
-    def _ncd(
-        self,
-        compressed_value_a: float,
-        compressed_value_b: float,
-        compressed_value_ab: float,
-    ) -> float:
-        denominator = max(compressed_value_a, compressed_value_b)
-        if denominator == 0:
-            raise CompressedValuesEqualZero(
-                compressed_value_a, compressed_value_b, function_name="Distance._ncd"
-            )
 
-        numerator = compressed_value_ab - min(compressed_value_a, compressed_value_b)
-        distance = numerator / denominator
-        return distance
 
-    def _cdm(
-        self,
-        compressed_value_a: float,
-        compressed_value_b: float,
-        compressed_value_ab: float,
-    ) -> float:
-        denominator = compressed_value_a + compressed_value_b
-        if denominator == 0:
-            raise CompressedValuesEqualZero(
-                compressed_value_a, compressed_value_b, function_name="Distance._cdm"
-            )
-
-        numerator = compressed_value_ab
-
-        distance = numerator / denominator
-        return distance
-
-    def _clm(
-        self,
-        compressed_value_a: float,
-        compressed_value_b: float,
-        compressed_value_ab: float,
-    ) -> float:
-        denominator = compressed_value_ab
-        if denominator == 0:
-            raise CompressedValuesEqualZero(
-                compressed_value_ab, function_name="Distance._clm"
-            )
-
-        numerator = 1 - (compressed_value_a + compressed_value_b - compressed_value_ab)
-
-        distance = numerator / denominator
-        return distance
 
     def _mse(
         self,
@@ -138,26 +91,7 @@ class Distance:
         values.
 
         """
-
-        if not isinstance(compressed_value_a, np.ndarray):
-            compressed_value_a = np.array(compressed_value_a)
-
-        if not isinstance(compressed_value_b, np.ndarray):
-            compressed_value_b = np.array(compressed_value_b)
-
-        compressed_value_a = compressed_value_a.reshape(-1)
-        compressed_value_b = compressed_value_b.reshape(-1)
-
-        numerator = np.sum((compressed_value_a - compressed_value_b) ** 2)
-        denominator = compressed_value_a.shape[0]
-
-        if denominator == 0:
-            raise CompressedValuesEqualZero(
-                compressed_value_a, compressed_value_b, function_name="Distance._mse"
-            )
-
-        mse = numerator / denominator
-        return mse
+        pass
 
     @property
     def ncd(self) -> np.ndarray:
@@ -165,15 +99,7 @@ class Distance:
         A numpy vectorized form of self._ncd.
 
         """
-
-        out = np.vectorize(self._ncd)(
-            self.compressed_values_a,
-            self.compressed_values_b,
-            self.compressed_values_ab,
-        )
-        out = out.reshape(self.compressed_values_a.shape)
-
-        return out
+        pass
 
     @property
     def cdm(self) -> np.ndarray:
@@ -181,15 +107,7 @@ class Distance:
         A numpy vectorized form of self._cdm.
 
         """
-
-        out = np.vectorize(self._cdm)(
-            self.compressed_values_a,
-            self.compressed_values_b,
-            self.compressed_values_ab,
-        )
-        out = out.reshape(self.compressed_values_a.shape)
-
-        return out
+        pass
 
     @property
     def clm(self) -> np.ndarray:
@@ -197,15 +115,7 @@ class Distance:
         A numpy vectorized form of self._clm.
 
         """
-
-        out = np.vectorize(self._clm)(
-            self.compressed_values_a,
-            self.compressed_values_b,
-            self.compressed_values_ab,
-        )
-        out = out.reshape(self.compressed_values_a.shape)
-
-        return out
+        pass
 
     @property
     def mse(self) -> np.ndarray:
@@ -213,11 +123,4 @@ class Distance:
         A numpy vectorized form of self._mse.
 
         """
-
-        out = np.vectorize(self._mse)(
-            self.compressed_values_a,
-            self.compressed_values_b,
-        )
-        out = out.reshape(self.compressed_values_a.shape)
-
-        return out
+        pass
